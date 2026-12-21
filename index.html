@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SprintBallot</title>
+<style>
+*{box-sizing:border-box}body{max-width:1160px;margin:0 auto;padding:4vh 5%;font:16px/1.5 system-ui;color:#172840;background:#f2f5f8;--accent:#af481e}
+nav,header,form,.metrics{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+nav,small{font:600 12px monospace;letter-spacing:1px;color:var(--accent)}
+h1{font-size:clamp(38px,6vw,65px);margin:26px 0 0;letter-spacing:-.05em}h2{font-size:18px;margin:0 0 14px}p{color:#53647a;margin:5px 0 22px}
+section,form,.metrics div{background:white;border:1px solid #dfe5eb;border-radius:14px;padding:20px;margin:10px 0;overflow:auto}
+.metrics div{flex:1 1 155px;border-top:4px solid var(--accent)}strong{display:block;font-size:30px}
+form{align-items:flex-end}label{flex:1 1 135px;font-size:13px;font-weight:600}input,select,button{width:100%;margin-top:5px;border:1px solid #ced7e1;border-radius:7px;background:white;padding:11px;font:15px system-ui;color:inherit}
+button{background:var(--accent);color:white;width:auto;cursor:pointer;border:none;padding:12px 20px}button:disabled{opacity:.55}
+table{width:100%;border-collapse:collapse;white-space:nowrap}td,th{text-align:left;padding:10px 15px 10px 0;border-bottom:1px solid #eee;font-variant-numeric:tabular-nums}th{font-size:13px;color:#58667a}td:first-child{font-weight:bold}output{color:#ae3243}li{padding:5px;font:14px monospace}a{color:inherit}#feed{max-height:210px;overflow:auto}#status{background:#e2ebf0;padding:8px 12px;border-radius:25px}
+</style>
+<nav><a href="https://github.com/afrojjahan29-lab/sprintballot">SOURCE ↗</a><span id="status">Connecting…</span></nav>
+<h1>SprintBallot</h1><p>Collect planning votes on a shared dashboard and reveal team estimates together.</p><div class="metrics"></div>
+<section><header><h2>Estimation round</h2><small id="revision"></small></header><table></table></section>
+<form></form><output role="alert"></output>
+<section><h2>Recent changes</h2><div id="feed"></div></section>
+<p>Votes are masked visually until all three have voted and Reveal is selected. This is a trust-based exercise. Raw API responses contain votes. Next resets the round.</p><script src="domain.js"></script><script src="client.js"></script></html>

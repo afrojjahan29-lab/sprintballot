@@ -1,0 +1,47 @@
+const test=require('node:test')
+const assert=require('node:assert/strict')
+const fs=require('node:fs')
+const path=require('node:path')
+const os=require('node:os')
+const createServer=require('./server.js')
+const {project,apply}=require('./domain.js')
+test('business rules and input validation',()=>{
+  const original=structuredClone(project.seed)
+  const changed=apply(original,project.example)
+  assert.deepEqual(original,project.seed)
+  assert.deepEqual(changed[project.expected[0]],project.expected[1])
+  assert.throws(()=>apply(original,project.invalid))
+  assert.throws(()=>apply(original,[]))
+  assert.throws(()=>apply(original,project.example.map(()=>'')))
+})
+test('stream, concurrent commands, replay and restart',async t=>{
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),project.id+'-'))
+  const file=path.join(dir,'state.json')
+  let server,base
+  const start=async()=>{
+    server=createServer(file)
+    await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve))
+    base='http://127.0.0.1:'+server.address().port
+  }
+  const stop=()=>{server.closeAllConnections();server.close()}
+  t.after(()=>{stop();fs.rmSync(dir,{recursive:true,force:true})})
+  await start()
+  const stream=await fetch(base+'/events')
+  const reader=stream.body.getReader()
+  const read=async()=>JSON.parse(new TextDecoder().decode((await reader.read()).value).split('data: ')[1])
+  assert.equal((await read()).revision,0)
+  const post=(id,values=project.example,revision=0)=>fetch(base+'/commands',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,revision,values})})
+  assert.equal((await post('bad',project.invalid)).status,400)
+  const results=await Promise.all(['a','b'].map(id=>post(id)))
+  assert.deepEqual(results.map(r=>r.status).sort(),[201,409])
+  const winner=results[0].status===201?'a':'b'
+  const event=await read()
+  assert.equal(event.revision,1)
+  assert.deepEqual(event.rows,apply(project.seed,project.example))
+  await reader.cancel()
+  stop()
+  await start()
+  assert.equal((await post(winner)).status,200)
+  assert.equal((await post(winner,project.invalid)).status,409)
+  assert.deepEqual(await (await fetch(base+'/state')).json(),event)
+})
